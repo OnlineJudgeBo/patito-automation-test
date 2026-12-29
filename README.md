@@ -1,71 +1,47 @@
-# Patito Online Judge - Selenium BDD Automation Suite
+# Patito Online Judge: Selenium E2E tests
 
-Este proyecto es una suite de pruebas automatizadas de extremo a extremo (E2E) y de integración para **El Juez Virtual Patito**. Utiliza Selenium WebDriver y Cucumber BDD con Java para estructurar pruebas, usa el patrón de diseño **Page Object Model (POM)**.
+English · [Español](README.es.md)
 
----
+End-to-end (E2E) tests for the [Patito online judge](https://github.com/OnlineJudgeBo/patito-client-web): the student website and the [admin panel](https://github.com/OnlineJudgeBo/patito-admin-front). It uses Java, Selenium WebDriver and Cucumber (BDD), with the **Page Object Model** pattern.
 
-## Estructura del Proyecto
+## Requirements
 
-El proyecto sigue una estructura en Gradle:
+- Java 11 or newer (17 or 21 preferred).
+- The Patito stack running locally, for example with [`patito-production-deploy`](https://github.com/OnlineJudgeBo/patito-production-deploy): website at <http://localhost:8082/oj/> and panel at <http://localhost:8083/admin/>. The URLs are set in `src/test/resources/application.properties`.
 
-```text
-patito-selenium-tests/
-  ├── build.gradle               # Dependencias
-  ├── settings.gradle
-  ├── gradle.properties
-  ├── config/
-  │   └── checkstyle/
-  │       └── checkstyle.xml     # Reglas de Checkstyle
-  └── src/
-      └── test/
-          ├── java/
-          │   └── bo/juezvirtual/automation/
-          │       ├── config/    # Carga de propiedades (BrowserConfig.java)
-          │       ├── driver/    # Lifecycle de WebDriver (DriverFactory.java)
-          │       ├── pages/     # Page Objects (BasePage, LoginPage, ProblemsPage, etc.)
-          │       ├── steps/     # Step definitions modulares por dominio (ClientLoginSteps, AdminContestSteps, etc.) y Hooks
-          │       ├── utils/     # Utilitarios (WaitUtils, UserDataManager, ScreenshotUtils)
-          │       └── runners/   # Runner Suite (CucumberTestRunner.java)
-          └── resources/
-              ├── features/
-              ├── testcases/     # Archivos de prueba (.in) para el FileManager
-              ├── testdata/      # JSONs de datos de prueba (users.json)
-              └── application.propertiess
+To start with a clean database, `scripts/reset-test-db.sh` drops and recreates the `jol` database of the `patito-db` container with the test data in `scripts/database/`. Do not run it against a real database.
+
+## Running
+
+```bash
+./gradlew executeBDDTests                     # every scenario
+./gradlew executeBDDTests -Dtags="@smoke"     # one tag only
+./gradlew executeBDDTests -Denv=dev           # environment from application.properties (default dev)
+./gradlew reExecuteBDDTests                   # runs the failed scenarios again
+./gradlew checkstyleTest                      # code style
 ```
 
----
+Reports go to `build/reports/cucumber/cucumber.html` and screenshots to `build/reports/screenshots/`.
 
-## Cómo Ejecutar
+## Project structure
 
-### Prerrequisitos
-* Java 11 o superior instalado (preferiblemente JDK 17 o 21).
-* Gradle
-
-### Comandos de Ejecución
-
-1. **Ejecutar todos los Tests de BDD:**
-   ```bash
-   ./gradlew executeBDDTests
-   ```
-2. **Ejecutar un subgrupo usando tags:**
-   ```bash
-   ./gradlew executeBDDTests -Dtags="@smoke"
-   ```
-3. **Ejecutar en un entorno específico:**
-   ```bash
-   ./gradlew executeBDDTests -Denv=develop
-   ```
-4. **Re-ejecutar escenarios fallados:**
-   ```bash
-   ./gradlew reExecuteBDDTests
-   ```
-5. **Validación de Calidad de Código (Checkstyle):**
-   ```bash
-   ./gradlew checkstyleTest
-   ```
-
----
-
-## Reportes y Capturas
-* `build/reports/screenshots/`.
-* `build/reports/cucumber/cucumber.html`.
+```text
+.
+├── build.gradle                  dependencies and tasks
+├── config/checkstyle/            Checkstyle rules
+├── scripts/                      test database
+└── src/test/
+    ├── java/bo/juezvirtual/automation/
+    │   ├── config/               properties loading
+    │   ├── driver/               WebDriver lifecycle
+    │   ├── pages/                Page Objects (login, problems, contests...)
+    │   ├── steps/                Cucumber steps by module and hooks
+    │   ├── tests/                base class
+    │   ├── utils/                waits, user data and screenshots
+    │   └── runners/              Cucumber runner
+    └── resources/
+        ├── features/             Gherkin scenarios
+        ├── testcases/            .in files to upload test cases
+        ├── testdata/             test users (JSON)
+        └── application.properties
+```
